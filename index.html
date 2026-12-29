@@ -1868,5 +1868,60 @@
     // Non-blocking background cloud sync attempt
     tryBackgroundCloudSync();
   </script>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD7UzcC2zkYz1KZNXND6gU-9qpuElKDvmo",
+    authDomain: "salary-sdg.firebaseapp.com",
+    databaseURL: "https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "salary-sdg",
+    storageBucket: "salary-sdg.firebasestorage.app",
+    messagingSenderId: "",
+    appId: ""
+  };
+
+  const rtApp = initializeApp(firebaseConfig);
+  const rtdb = getDatabase(rtApp);
+  const rootRef = ref(rtdb, "salary_sdg_state");
+
+  const originalSaveLocal = window.saveLocal;
+  window.saveLocal = function () {
+    if (typeof originalSaveLocal === "function") originalSaveLocal();
+    if (window.state) {
+      set(rootRef, {
+        employees: window.state.employees || [],
+        payments: window.state.payments || [],
+        advances: window.state.advances || [],
+        managerDebts: window.state.managerDebts || [],
+        settings: window.state.settings || {},
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+  };
+
+  onValue(rootRef, (snapshot) => {
+    const cloudData = snapshot.val();
+    if (!cloudData || !window.state) return;
+    window.state.employees = Array.isArray(cloudData.employees) ? cloudData.employees : window.state.employees;
+    window.state.payments = Array.isArray(cloudData.payments) ? cloudData.payments : window.state.payments;
+    window.state.advances = Array.isArray(cloudData.advances) ? cloudData.advances : window.state.advances;
+    window.state.managerDebts = Array.isArray(cloudData.managerDebts) ? cloudData.managerDebts : window.state.managerDebts;
+    if (cloudData.settings && typeof cloudData.settings === "object") {
+      window.state.settings = { ...window.state.settings, ...cloudData.settings };
+    }
+    if (typeof window.applyBranding === "function") window.applyBranding();
+    if (typeof window.renderAllAdmin === "function") window.renderAllAdmin();
+    if (typeof window.renderEmployeePortal === "function") window.renderEmployeePortal();
+  });
+
+  document.querySelectorAll(".sync-status-badge").forEach((el) => {
+    el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>متصل بـ Realtime DB';
+  });
+</script>  
 </body>
 </html>
+
+
+
