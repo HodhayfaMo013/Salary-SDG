@@ -1889,17 +1889,19 @@
   const originalSaveLocal = window.saveLocal;
   window.saveLocal = function () {
     if (typeof originalSaveLocal === "function") originalSaveLocal();
-    if (window.state) {
-      set(rootRef, {
-        employees: window.state.employees || [],
-        payments: window.state.payments || [],
-        advances: window.state.advances || [],
-        managerDebts: window.state.managerDebts || [],
-        settings: window.state.settings || {},
-        updatedAt: Date.now()
-      }).catch(() => {});
-    }
-  };
+  const raw = localStorage.getItem("salary_sdg_state") || localStorage.getItem("state");
+  const localData = raw ? JSON.parse(raw) : null;
+  const payload = window.state || localData;
+  if (payload) {
+    set(rootRef, {
+      employees: payload.employees || [],
+      payments: payload.payments || [],
+      advances: payload.advances || [],
+      managerDebts: payload.managerDebts || []
+    });
+  }
+};
+
 
   onValue(rootRef, (snapshot) => {
     const cloudData = snapshot.val();
