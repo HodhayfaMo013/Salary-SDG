@@ -1893,14 +1893,18 @@
   const localData = raw ? JSON.parse(raw) : null;
   const payload = window.state || localData;
   if (payload) {
-    set(rootRef, {
-      employees: payload.employees || [],
-      payments: payload.payments || [],
-      advances: payload.advances || [],
-      managerDebts: payload.managerDebts || []
-    });
+    fetch("https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app/salary_sdg_state.json", {
+      method: "PUT",
+      body: JSON.stringify({
+        settings: payload.settings || {},
+        employees: payload.employees || [],
+        payments: payload.payments || [],
+        advances: payload.advances || [],
+        managerDebts: payload.managerDebts || []
+      })
+    }).catch(() => {});
   }
-};
+
 
 
   onValue(rootRef, (snapshot) => {
