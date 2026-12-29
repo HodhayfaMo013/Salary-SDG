@@ -1868,9 +1868,9 @@
     // Non-blocking background cloud sync attempt
     tryBackgroundCloudSync();
   </script>
-  <script type="module">
+    <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyD7UzcC2zkYz1KZNXND6gU-9qpuElKDvmo",
@@ -1882,109 +1882,106 @@
     appId: ""
   };
 
+  const FIREBASE_STATE_URL = "https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app/salary_sdg_state.json";
+  const STORAGE_KEY = "sdg_salaryflow_v2";
+
   const rtApp = initializeApp(firebaseConfig);
   const rtdb = getDatabase(rtApp);
   const rootRef = ref(rtdb, "salary_sdg_state");
 
-const FIREBASE_STATE_URL = "https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app/salary_sdg_state.json";
-const STORAGE_KEY = "sdg_salaryflow_v2";
+  let isApplyingRemote = false;
+  let lastCloudUpdatedAt = 0;
 
-function normalizePayload(src) {
-  const p = src || {};
-  return {
-    settings: p.settings || {},
-    employees: Array.isArray(p.employees) ? p.employees : [],
-    payments: Array.isArray(p.payments) ? p.payments : [],
-    advances: Array.isArray(p.advances) ? p.advances : [],
-    managerDebts: Array.isArray(p.managerDebts) ? p.managerDebts : [],
-    updatedAt: Number(p.updatedAt) || Date.now()
-  };
-}
-
-const originalSaveLocal = window.saveLocal;
-let isApplyingRemote = false;
-
-window.saveLocal = function () {
-  if (typeof originalSaveLocal === "function") originalSaveLocal();
-  if (isApplyingRemote) return;
-
-  const raw = localStorage.getItem(STORAGE_KEY);
-  const localData = raw ? JSON.parse(raw) : null;
-  const payload = normalizePayload(window.state || localData);
-  payload.updatedAt = Date.now();
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-
-  fetch(FIREBASE_STATE_URL, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  }).catch(() => {});
-};
-
-async function pullFromFirebase() {
-  try {
-    const res = await fetch(`${FIREBASE_STATE_URL}?t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return;
-    const remote = await res.json();
-    if (!remote) return;
-
-    const remoteNorm = normalizePayload(remote);
-    const localRaw = localStorage.getItem(STORAGE_KEY);
-    const localNorm = localRaw ? normalizePayload(JSON.parse(localRaw)) : null;
-
-    const localHasData = localNorm && (
-      localNorm.employees.length || localNorm.payments.length ||
-      localNorm.advances.length || localNorm.managerDebts.length
-    );
-    const remoteHasData = remoteNorm.employees.length || remoteNorm.payments.length ||
-      remoteNorm.advances.length || remoteNorm.managerDebts.length;
-
-    const shouldUseRemote =
-      (!localHasData && remoteHasData) ||
-      (remoteNorm.updatedAt > (localNorm?.updatedAt || 0) && remoteHasData);
-
-    if (shouldUseRemote) {
-      isApplyingRemote = true;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteNorm));
-      if (window.state) {
-        Object.assign(window.state, remoteNorm);
-      }
-      if (typeof window.render === "function") window.render();
-      if (typeof window.renderAll === "function") window.renderAll();
-      isApplyingRemote = false;
-    }
-  } catch (_) {
-    isApplyingRemote = false;
+  function normalizePayload(src) {
+    const p = src || {};
+    return {
+      settings: p.settings && typeof p.settings === "object" ? p.settings : {},
+      employees: Array.isArray(p.employees) ? p.employees : [],
+      payments: Array.isArray(p.payments) ? p.payments : [],
+      advances: Array.isArray(p.advances) ? p.advances : [],
+      managerDebts: Array.isArray(p.managerDebts) ? p.managerDebts : [],
+      updatedAt: Number(p.updatedAt) || Date.now()
+    };
   }
-}
 
-window.addEventListener("DOMContentLoaded", () => {
-  pullFromFirebase();
-});
+  function applyCloudData(cloudData) {
+    if (!cloudData || typeof cloudData !== "object") return;
+    const remoteUpdatedAt = Number(cloudData.updatedAt) || 0;
+    const localRaw = localStorage.getItem(STORAGE_KEY);
+    const localData = localRaw ? normalizePayload(JSON.parse(localRaw)) : null;
 
-
-
-
-  onValue(rootRef, (snapshot) => {
-    const cloudData = snapshot.val();
-    if (!cloudData || !window.state) return;
-    window.state.employees = Array.isArray(cloudData.employees) ? cloudData.employees : window.state.employees;
-    window.state.payments = Array.isArray(cloudData.payments) ? cloudData.payments : window.state.payments;
-    window.state.advances = Array.isArray(cloudData.advances) ? cloudData.advances : window.state.advances;
-    window.state.managerDebts = Array.isArray(cloudData.managerDebts) ? cloudData.managerDebts : window.state.managerDebts;
-    if (cloudData.settings && typeof cloudData.settings === "object") {
-      window.state.settings = { ...window.state.settings, ...cloudData.settings };
+    // لا تكتب فوق بيانات محلية أحدث إلا لو السحابة أحدث أو المحلي فاضي
+    if (localData && localData.updatedAt > remoteUpdatedAt && remoteUpdatedAt > 0) {
+      return;
     }
+
+    const merged = normalizePayload({
+      settings: { ...(localData?.settings || {}), ...(cloudData.settings || {}) },
+      employees: Array.isArray(cloudData.employees) ? cloudData.employees : (localData?.employees || []),
+      payments: Array.isArray(cloudData.payments) ? cloudData.payments : (localData?.payments || []),
+      advances: Array.isArray(cloudData.advances) ? cloudData.advances : (localData?.advances || []),
+      managerDebts: Array.isArray(cloudData.managerDebts) ? cloudData.managerDebts : (localData?.managerDebts || []),
+      updatedAt: remoteUpdatedAt || lastCloudUpdatedAt || Date.now()
+    });
+
+    lastCloudUpdatedAt = merged.updatedAt;
+    isApplyingRemote = true;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+
+    if (window.state) {
+      window.state.employees = merged.employees;
+      window.state.payments = merged.payments;
+      window.state.advances = merged.advances;
+      window.state.managerDebts = merged.managerDebts;
+      window.state.settings = merged.settings;
+    }
+
     if (typeof window.applyBranding === "function") window.applyBranding();
     if (typeof window.renderAllAdmin === "function") window.renderAllAdmin();
     if (typeof window.renderEmployeePortal === "function") window.renderEmployeePortal();
+    isApplyingRemote = false;
+  }
+
+  const originalSaveLocal = window.saveLocal;
+  window.saveLocal = function () {
+    if (typeof originalSaveLocal === "function") originalSaveLocal();
+    if (isApplyingRemote) return;
+
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const localData = raw ? JSON.parse(raw) : null;
+    const payload = normalizePayload(window.state || localData);
+    payload.updatedAt = Date.now();
+    lastCloudUpdatedAt = payload.updatedAt;
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+    fetch(FIREBASE_STATE_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  };
+  window.pushToCloud = window.saveLocal;
+
+  // قراءة فورية عند التحميل (مهم للموبايل والمتصفحات الجديدة)
+  fetch(`${FIREBASE_STATE_URL}?t=${Date.now()}`, { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if (d) applyCloudData(d); })
+    .catch(() => {});
+
+  // مستمع لحظي للتغييرات
+  onValue(rootRef, (snapshot) => {
+    const cloudData = snapshot.val();
+    if (!cloudData) return;
+    const remoteTs = Number(cloudData.updatedAt) || 0;
+    if (remoteTs && remoteTs === lastCloudUpdatedAt) return;
+    applyCloudData(cloudData);
   });
 
   document.querySelectorAll(".sync-status-badge").forEach((el) => {
     el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>متصل بـ Realtime DB';
   });
-</script>  
+  </script>
 </body>
 </html>
 
