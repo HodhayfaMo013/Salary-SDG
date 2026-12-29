@@ -1886,24 +1886,83 @@
   const rtdb = getDatabase(rtApp);
   const rootRef = ref(rtdb, "salary_sdg_state");
 
-  const originalSaveLocal = window.saveLocal;
-  window.saveLocal = function () {
-    if (typeof originalSaveLocal === "function") originalSaveLocal();
-  const raw = localStorage.getItem("sdg_salaryflow_v2") || localStorage.getItem("salary_sdg_state") || localStorage.getItem("state");
+const FIREBASE_STATE_URL = "https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app/salary_sdg_state.json";
+const STORAGE_KEY = "sdg_salaryflow_v2";
+
+function normalizePayload(src) {
+  const p = src || {};
+  return {
+    settings: p.settings || {},
+    employees: Array.isArray(p.employees) ? p.employees : [],
+    payments: Array.isArray(p.payments) ? p.payments : [],
+    advances: Array.isArray(p.advances) ? p.advances : [],
+    managerDebts: Array.isArray(p.managerDebts) ? p.managerDebts : [],
+    updatedAt: Number(p.updatedAt) || Date.now()
+  };
+}
+
+const originalSaveLocal = window.saveLocal;
+let isApplyingRemote = false;
+
+window.saveLocal = function () {
+  if (typeof originalSaveLocal === "function") originalSaveLocal();
+  if (isApplyingRemote) return;
+
+  const raw = localStorage.getItem(STORAGE_KEY);
   const localData = raw ? JSON.parse(raw) : null;
-  const payload = window.state || localData;
-  if (payload) {
-    fetch("https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app/salary_sdg_state.json", {
-      method: "PUT",
-      body: JSON.stringify({
-        settings: payload.settings || {},
-        employees: payload.employees || [],
-        payments: payload.payments || [],
-        advances: payload.advances || [],
-        managerDebts: payload.managerDebts || []
-      })
-    }).catch(() => {});
+  const payload = normalizePayload(window.state || localData);
+  payload.updatedAt = Date.now();
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+  fetch(FIREBASE_STATE_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).catch(() => {});
+};
+
+async function pullFromFirebase() {
+  try {
+    const res = await fetch(`${FIREBASE_STATE_URL}?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const remote = await res.json();
+    if (!remote) return;
+
+    const remoteNorm = normalizePayload(remote);
+    const localRaw = localStorage.getItem(STORAGE_KEY);
+    const localNorm = localRaw ? normalizePayload(JSON.parse(localRaw)) : null;
+
+    const localHasData = localNorm && (
+      localNorm.employees.length || localNorm.payments.length ||
+      localNorm.advances.length || localNorm.managerDebts.length
+    );
+    const remoteHasData = remoteNorm.employees.length || remoteNorm.payments.length ||
+      remoteNorm.advances.length || remoteNorm.managerDebts.length;
+
+    const shouldUseRemote =
+      (!localHasData && remoteHasData) ||
+      (remoteNorm.updatedAt > (localNorm?.updatedAt || 0) && remoteHasData);
+
+    if (shouldUseRemote) {
+      isApplyingRemote = true;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteNorm));
+      if (window.state) {
+        Object.assign(window.state, remoteNorm);
+      }
+      if (typeof window.render === "function") window.render();
+      if (typeof window.renderAll === "function") window.renderAll();
+      isApplyingRemote = false;
+    }
+  } catch (_) {
+    isApplyingRemote = false;
   }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  pullFromFirebase();
+});
+
 
 
 
