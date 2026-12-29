@@ -1889,7 +1889,7 @@
   const originalSaveLocal = window.saveLocal;
   window.saveLocal = function () {
     if (typeof originalSaveLocal === "function") originalSaveLocal();
-  const raw = localStorage.getItem("salary_sdg_state") || localStorage.getItem("state");
+  const raw = localStorage.getItem("sdg_salaryflow_v2") || localStorage.getItem("salary_sdg_state") || localStorage.getItem("state");
   const localData = raw ? JSON.parse(raw) : null;
   const payload = window.state || localData;
   if (payload) {
