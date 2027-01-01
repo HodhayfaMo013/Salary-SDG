@@ -4,12 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مجموعة الصعيدي للتطوير العقاري | نظام إدارة الرواتب</title>
-
   <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -42,11 +40,9 @@
       }
     }
   </script>
-
   <!-- Chart.js & Lucide Icons -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-
   <style>
     body {
       font-family: 'Cairo', sans-serif;
@@ -58,41 +54,30 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
-
     @media print {
       body { background: #ffffff !important; }
       aside, header, .no-print, #toast-container, #auth-screen { display: none !important; }
       main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
       .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
-      .print-header { display: block !important; }
+      .print-header { display: flex !important; }
     }
   </style>
 </head>
 <body class="font-cairo bg-sdg-bg text-sdg-black antialiased">
-
-  <!-- ========================================================= -->
-  <!-- 0. NON-BLOCKING SYNC BADGE (No blocking loading overlay!) -->
-  <!-- ========================================================= -->
   <div id="loading-overlay" class="hidden"></div>
 
-  <!-- ========================================================= -->
-  <!-- 1. DUAL-MODE LOGIN SCREEN (Admin & Employee Portal)       -->
-  <!-- ========================================================= -->
+  <!-- 1. DUAL-MODE LOGIN SCREEN -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sdg-bg via-white to-brand-50">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-sdg-border overflow-hidden animate-fade-in">
-      <!-- Brand Header -->
       <div class="bg-white text-sdg-black px-6 pt-7 pb-5 text-center border-b border-sdg-border">
         <div class="flex justify-center mb-2">
-          <!-- SDG Wireframe Logo -->
           <div class="sdg-logo-slot">
             <svg viewBox="0 0 260 110" class="w-44 h-auto mx-auto" xmlns="http://www.w3.org/2000/svg" aria-label="SDG Logo">
-              <!-- S Hexagon (Black) -->
               <g fill="none" stroke="#0A0D12" stroke-linejoin="round" stroke-linecap="round">
                 <polyline points="88,28 60,12 24,33 60,54 88,70 52,91 24,75" stroke-width="7"/>
                 <line x1="24" y1="33" x2="24" y2="75" stroke-width="1.3"/>
@@ -101,7 +86,6 @@
                 <line x1="60" y1="54" x2="24" y2="75" stroke-width="1.3"/>
                 <line x1="88" y1="28" x2="24" y2="75" stroke-width="0.9" opacity="0.5"/>
               </g>
-              <!-- D Hexagon (Deep Navy Blue #1B3B73) -->
               <g fill="none" stroke="#1B3B73" stroke-linejoin="round" stroke-linecap="round">
                 <polyline points="104,12 146,35 146,74 108,95 88,83" stroke-width="7"/>
                 <line x1="104" y1="12" x2="108" y2="95" stroke-width="1.3"/>
@@ -110,7 +94,6 @@
                 <line x1="146" y1="35" x2="146" y2="74" stroke-width="1.3"/>
                 <line x1="88" y1="83" x2="104" y2="54" stroke-width="1.3"/>
               </g>
-              <!-- G Hexagon (Black) -->
               <g fill="none" stroke="#0A0D12" stroke-linejoin="round" stroke-linecap="round">
                 <polyline points="222,28 192,12 162,30 162,74 194,92 222,76 196,60" stroke-width="7"/>
                 <line x1="162" y1="30" x2="196" y2="60" stroke-width="1.3"/>
@@ -133,7 +116,6 @@
         </div>
       </div>
 
-      <!-- Tabs -->
       <div class="grid grid-cols-2 p-2 bg-sdg-bg border-b border-sdg-border gap-1.5">
         <button id="tab-admin-btn" onclick="switchAuthTab('admin')" class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-white text-sdg-navy shadow-sm border border-sdg-border">
           دخول المدير
@@ -144,7 +126,6 @@
       </div>
 
       <div class="p-6">
-        <!-- Admin Login Form -->
         <form id="form-admin-login" onsubmit="handleAdminLogin(event)" class="space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-base font-extrabold text-slate-800">لوحة تحكم صاحب العمل</h2>
@@ -163,7 +144,6 @@
           </button>
         </form>
 
-        <!-- Employee Portal Login Form -->
         <form id="form-emp-login" onsubmit="handleEmployeeLogin(event)" class="hidden space-y-4">
           <div class="text-center mb-2">
             <h2 class="text-base font-extrabold text-slate-800">بوابة الموظف (عرض فقط)</h2>
@@ -192,11 +172,8 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- 2. EMPLOYEE PORTAL (READ-ONLY VIEW)                       -->
-  <!-- ========================================================= -->
+  <!-- 2. EMPLOYEE PORTAL -->
   <div id="employee-portal" class="hidden min-h-screen bg-sdg-bg pb-12">
-    <!-- Top Bar -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-sdg-border px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-11 h-9 rounded-lg bg-white border border-sdg-border flex items-center justify-center p-1 sdg-logo-slot-sm">
@@ -228,9 +205,7 @@
         </button>
       </div>
     </header>
-
     <main class="max-w-4xl mx-auto p-4 sm:p-6 space-y-6 animate-fade-in">
-      <!-- Employee Profile Card -->
       <div class="bg-gradient-to-l from-sdg-charcoal via-sdg-black to-sdg-navy text-white rounded-3xl p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p class="text-xs text-brand-100 font-semibold">أهلاً بك،</p>
@@ -243,7 +218,6 @@
         </div>
       </div>
 
-      <!-- 4 Read-only KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
           <p class="text-xs font-bold text-slate-500">الراتب الشهري</p>
@@ -263,13 +237,11 @@
         </div>
       </div>
 
-      <!-- Read-only Notice -->
       <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 flex items-center gap-2.5 text-xs text-slate-600 font-semibold">
         <i data-lucide="shield-check" class="w-4 h-4 text-brand-700 shrink-0"></i>
         <span>هذه الصفحة للعرض فقط وتتحدث تلقائياً فور قيام الإدارة بتسجيل أي دفعة أو سلفة جديدة.</span>
       </div>
 
-      <!-- Employee's Own Payments -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
           <i data-lucide="banknote" class="w-5 h-5 text-emerald-600"></i>
@@ -290,7 +262,6 @@
         </div>
       </div>
 
-      <!-- Employee's Own Advances -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
           <i data-lucide="hand-coins" class="w-5 h-5 text-amber-600"></i>
@@ -313,14 +284,9 @@
     </main>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- 3. ADMIN DASHBOARD                                        -->
-  <!-- ========================================================= -->
+  <!-- 3. ADMIN DASHBOARD -->
   <div id="admin-app" class="hidden">
-    <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden lg:hidden"></div>
-
-    <!-- Sidebar -->
     <aside id="sidebar" class="fixed top-0 right-0 z-50 h-screen w-64 bg-white border-l border-sdg-border flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0 shadow-sm">
       <div class="h-20 flex items-center justify-between px-4 border-b border-sdg-border">
         <div class="flex items-center gap-2.5">
@@ -393,7 +359,6 @@
       </div>
     </aside>
 
-    <!-- Main Wrapper -->
     <div class="lg:mr-64 min-h-screen flex flex-col">
       <header class="sticky top-0 z-30 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between no-print">
         <div class="flex items-center gap-3">
@@ -418,7 +383,6 @@
       </header>
 
       <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
-
         <!-- 1. DASHBOARD -->
         <section id="section-dashboard" class="space-y-6 animate-fade-in">
           <div class="flex flex-wrap items-center gap-2.5">
@@ -467,7 +431,6 @@
             </div>
           </div>
 
-          <!-- Quick Manager Debts Summary Card on Dashboard -->
           <div onclick="navigateTo('manager-debts')" class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 border border-rose-200/80 hover:border-rose-300 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
             <div class="flex items-center gap-3.5">
               <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
@@ -537,7 +500,6 @@
               </button>
             </div>
           </div>
-
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-right">
@@ -635,7 +597,7 @@
           </div>
         </section>
 
-        <!-- 4.5. MANAGER DEBTS (ADMIN ONLY) -->
+        <!-- 4.5. MANAGER DEBTS -->
         <section id="section-manager-debts" class="hidden space-y-5 animate-fade-in">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
@@ -651,7 +613,6 @@
               <div id="mdebt-kpi-unpaid" class="text-2xl font-extrabold text-rose-600 mt-2">0 ج.م</div>
             </div>
           </div>
-
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
             <div class="flex items-center gap-2 text-sm text-slate-600 font-semibold">
               <i data-lucide="shield" class="w-4 h-4 text-sdg-navy"></i>
@@ -662,7 +623,6 @@
               <span>تسجيل سلفة على المدير</span>
             </button>
           </div>
-
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-right">
@@ -685,7 +645,7 @@
 
         <!-- 5. REPORTS -->
         <section id="section-reports" class="hidden space-y-5 animate-fade-in">
-          <div class="hidden print-header mb-6 border-b-2 border-sdg-black pb-4 flex items-center justify-between">
+          <div class="hidden print-header mb-6 border-b-2 border-sdg-black pb-4 items-center justify-between">
             <div class="flex items-center gap-4">
               <div class="w-20 h-14 sdg-logo-slot-sm">
                 <svg viewBox="0 0 260 110" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -707,7 +667,24 @@
               </div>
             </div>
           </div>
+
           <div class="bg-white rounded-2xl p-4 border border-sdg-border shadow-sm flex flex-wrap gap-3 justify-between items-center no-print">
+            <p class="text-sm font-bold text-slate-700">ملخص الرواتب والتصدير</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportReportCSV()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>تصدير CSV</span>
+              </button>
+              <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>طباعة التقرير</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card">
+              <span class="text-xs font-bold text-slate-500">إجمالي الرواتب</span>
               <div id="rep-total-salaries" class="text-xl font-extrabold text-slate-900 mt-1.5">0 ج.م</div>
             </div>
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card">
@@ -723,6 +700,7 @@
               <div id="rep-total-expenses" class="text-xl font-extrabold text-brand-800 mt-1.5">0 ج.م</div>
             </div>
           </div>
+
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-card">
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-right">
@@ -742,16 +720,11 @@
             </div>
           </div>
         </section>
-
       </main>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODALS                                                    -->
-  <!-- ========================================================= -->
-
-  <!-- Add / Edit Employee Modal -->
+  <!-- MODALS -->
   <div id="modal-employee" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -790,7 +763,6 @@
     </div>
   </div>
 
-  <!-- Payment Modal -->
   <div id="modal-payment" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -834,7 +806,6 @@
     </div>
   </div>
 
-  <!-- Advance Modal -->
   <div id="modal-advance" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -875,7 +846,6 @@
     </div>
   </div>
 
-  <!-- Manager Debt Modal -->
   <div id="modal-manager-debt" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -923,7 +893,6 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
   <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fade-in">
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
@@ -942,17 +911,18 @@
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-1">رفع شعار مخصص (PNG / JPG اختياري)</label>
           <input id="set-logo-file" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-slate-600 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-50 file:text-sdg-navy hover:file:bg-brand-100" />
-          <p class="text-[11px] text-slate-400 mt-1">سيتم استبدال الشعار الهندسي الافتراضي بشعارك المرفوع في كافة الصفحات.</p>
         </div>
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-settings')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">إلغاء</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm">حفظ الإعدادات</button>
+        <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-2">
+          <button type="button" onclick="closeModal('modal-settings'); confirmLoadDemoData();" class="px-3 py-2 rounded-xl text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100">إعادة ضبط التجريبي</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('modal-settings')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">إلغاء</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm">حفظ</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Custom Confirm Modal -->
   <div id="modal-confirm" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center animate-fade-in">
       <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
@@ -967,22 +937,30 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 left-4 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- ========================================================= -->
-  <!-- FIREBASE & APPLICATION SCRIPT                             -->
-  <!-- ========================================================= -->
-  <!-- LOCAL-FIRST + BACKGROUND FIREBASE SCRIPT                  -->
-  <!-- ========================================================= -->
+  <!-- MAIN APP + REALTIME DB SYNC -->
   <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
     const STORAGE_KEY = 'sdg_salaryflow_v2';
+    const FIREBASE_STATE_URL = "https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app/salary_sdg_state.json";
+    const firebaseConfig = {
+      apiKey: "AIzaSyD7UzcC2zkYz1KZNXND6gU-9qpuElKDvmo",
+      authDomain: "salary-sdg.firebaseapp.com",
+      databaseURL: "https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "salary-sdg",
+      storageBucket: "salary-sdg.firebasestorage.app",
+      messagingSenderId: "",
+      appId: ""
+    };
+
     const DEFAULT_SETTINGS = {
       companyName: 'مجموعة الصعيدي للتطوير العقاري',
       adminPin: '7777',
       customLogo: ''
     };
-
     const DEMO_EMPLOYEES = [
       { id: 'emp-1', name: 'أحمد محمد حسن', jobTitle: 'مشرف موقع', phone: '01012345678', pin: '1234', monthlySalary: 8500, status: 'active' },
       { id: 'emp-2', name: 'محمود سيد إبراهيم', jobTitle: 'مهندس تنفيذ', phone: '01123456789', pin: '5678', monthlySalary: 12000, status: 'active' },
@@ -1008,57 +986,75 @@
       employees: [],
       payments: [],
       advances: [],
-      managerDebts: []
+      managerDebts: [],
+      updatedAt: Date.now()
     };
+    window.state = state;
 
-    let cloudReady = false;
-    let db = null;
-    let fs = null;
-    let appId = typeof __app_id !== 'undefined' ? __app_id : 'salaryflow-sdg-v1';
     let session = { role: null, employeeId: null };
     let barChartInstance = null;
     let doughnutChartInstance = null;
+    let isApplyingRemote = false;
+    let lastCloudUpdatedAt = 0;
 
     function uid(prefix = 'id') {
       return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     }
 
+    function normalizePayload(src) {
+      const p = src || {};
+      return {
+        settings: { ...DEFAULT_SETTINGS, ...(p.settings && typeof p.settings === "object" ? p.settings : {}) },
+        employees: Array.isArray(p.employees) ? p.employees : [],
+        payments: Array.isArray(p.payments) ? p.payments : [],
+        advances: Array.isArray(p.advances) ? p.advances : [],
+        managerDebts: Array.isArray(p.managerDebts) ? p.managerDebts : [],
+        updatedAt: Number(p.updatedAt) || Date.now()
+      };
+    }
+
     function saveLocal() {
+      state.updatedAt = Date.now();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         console.warn('localStorage save failed:', e);
       }
+      if (isApplyingRemote) return;
+      const payload = normalizePayload(state);
+      lastCloudUpdatedAt = payload.updatedAt;
+      fetch(FIREBASE_STATE_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
     }
+    window.saveLocal = saveLocal;
+    window.pushToCloud = saveLocal;
 
     function loadLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
-          state.employees = Array.isArray(parsed.employees) ? parsed.employees : [];
-          state.payments = Array.isArray(parsed.payments) ? parsed.payments : [];
-          state.advances = Array.isArray(parsed.advances) ? parsed.advances : [];
-          state.managerDebts = Array.isArray(parsed.managerDebts) ? parsed.managerDebts : DEMO_MANAGER_DEBTS.map(x => ({ ...x }));
+          const parsed = normalizePayload(JSON.parse(raw));
+          Object.assign(state, parsed);
           return;
         }
       } catch (e) {
         console.warn('localStorage parse failed:', e);
       }
-      // First visit: load realistic Egyptian demo data immediately
       state.settings = { ...DEFAULT_SETTINGS };
       state.employees = DEMO_EMPLOYEES.map(x => ({ ...x }));
       state.payments = DEMO_PAYMENTS.map(x => ({ ...x }));
       state.advances = DEMO_ADVANCES.map(x => ({ ...x }));
       state.managerDebts = DEMO_MANAGER_DEBTS.map(x => ({ ...x }));
-      saveLocal();
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
     function updateSyncBadges(isCloud) {
-      cloudReady = isCloud;
       const htmlBadge = isCloud
-        ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> متصل سحابياً`
+        ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> متصل بـ Realtime DB`
         : `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> وضع محلي (سريع)`;
       document.querySelectorAll('.sync-status-badge').forEach(el => {
         el.innerHTML = htmlBadge;
@@ -1072,76 +1068,8 @@
           ? 'p-3 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center gap-2'
           : 'p-3 rounded-xl bg-slate-100 border border-slate-200 flex items-center gap-2';
         sideBox.innerHTML = isCloud
-          ? `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-xs font-bold text-emerald-800">متصل سحابياً</span>`
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span class="text-xs font-bold text-emerald-800">متصل بـ Realtime DB</span>`
           : `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span class="text-xs font-bold text-slate-700">وضع محلي (سريع)</span>`;
-      }
-    }
-
-    // Attempt background Firebase sync with a strict 2s timeout (never blocks UI)
-    async function tryBackgroundCloudSync() {
-      try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-        const withTimeout = (promise, ms = 2000) =>
-          Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-
-        const fbAppMod = await withTimeout(import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'));
-        const fbAuthMod = await withTimeout(import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'));
-        const fbStoreMod = await withTimeout(import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'));
-
-        const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        const app = fbAppMod.initializeApp(firebaseConfig);
-        const auth = fbAuthMod.getAuth(app);
-        db = fbStoreMod.getFirestore(app);
-        fs = fbStoreMod;
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await withTimeout(fbAuthMod.signInWithCustomToken(auth, __initial_auth_token));
-        } else {
-          await withTimeout(fbAuthMod.signInAnonymously(auth));
-        }
-        if (!auth.currentUser) return;
-
-        const base = ['artifacts', appId, 'public', 'data'];
-        fs.onSnapshot(fs.doc(db, ...base, 'settings', 'general'), (snap) => {
-          if (snap.exists()) {
-            state.settings = { ...state.settings, ...snap.data() };
-            saveLocal();
-            applyBranding();
-          }
-        }, () => {});
-        fs.onSnapshot(fs.collection(db, ...base, 'employees'), (snap) => {
-          if (!snap.empty) {
-            state.employees = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            saveLocal();
-            syncUI();
-          }
-        }, () => {});
-        fs.onSnapshot(fs.collection(db, ...base, 'payments'), (snap) => {
-          if (!snap.empty) {
-            state.payments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            saveLocal();
-            syncUI();
-          }
-        }, () => {});
-        fs.onSnapshot(fs.collection(db, ...base, 'advances'), (snap) => {
-          if (!snap.empty) {
-            state.advances = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            saveLocal();
-            syncUI();
-          }
-        }, () => {});
-        fs.onSnapshot(fs.collection(db, ...base, 'managerDebts'), (snap) => {
-          if (!snap.empty) {
-            state.managerDebts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            saveLocal();
-            syncUI();
-          }
-        }, () => {});
-
-        updateSyncBadges(true);
-      } catch (err) {
-        // Silently stay in instant localStorage mode
-        updateSyncBadges(false);
       }
     }
 
@@ -1151,21 +1079,18 @@
       const epName = document.getElementById('ep-company-name');
       if (authName) authName.textContent = name;
       if (epName) epName.textContent = name;
-      applyCustomLogo();
-    }
-
-    function applyCustomLogo() {
       const logo = state.settings.customLogo;
-      if (!logo) return;
-      document.querySelectorAll('.sdg-logo-slot').forEach(el => {
-        el.innerHTML = `<img src="${logo}" alt="Logo" class="w-40 max-h-24 object-contain mx-auto" />`;
-      });
-      document.querySelectorAll('.sdg-logo-slot-sm').forEach(el => {
-        el.innerHTML = `<img src="${logo}" alt="Logo" class="w-full h-full object-contain" />`;
-      });
+      if (logo) {
+        document.querySelectorAll('.sdg-logo-slot').forEach(el => {
+          el.innerHTML = `<img src="${logo}" alt="Logo" class="w-40 max-h-24 object-contain mx-auto" />`;
+        });
+        document.querySelectorAll('.sdg-logo-slot-sm').forEach(el => {
+          el.innerHTML = `<img src="${logo}" alt="Logo" class="w-full h-full object-contain" />`;
+        });
+      }
     }
+    window.applyBranding = applyBranding;
 
-    // Helpers
     function formatEGP(amount) {
       return (Number(amount) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ج.م';
     }
@@ -1199,12 +1124,6 @@
       return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">لم يُدفع</span>`;
     }
 
-    function syncUI() {
-      if (session.role === 'admin') renderAllAdmin();
-      else if (session.role === 'employee' && session.employeeId) renderEmployeePortal();
-    }
-
-    // Auth UI & Handlers
     window.switchAuthTab = (tab) => {
       const adminBtn = document.getElementById('tab-admin-btn');
       const empBtn = document.getElementById('tab-emp-btn');
@@ -1258,7 +1177,6 @@
       if (window.lucide) lucide.createIcons();
     };
 
-    // Employee Portal Render (Read-only)
     function renderEmployeePortal() {
       const emp = state.employees.find(e => e.id === session.employeeId);
       if (!emp) { showToast('تم حذف هذا الحساب من الإدارة', 'error'); window.logout(); return; }
@@ -1270,7 +1188,6 @@
       document.getElementById('ep-advances').textContent = formatEGP(st.unpaidAdvances);
       document.getElementById('ep-remaining').textContent = formatEGP(st.remaining);
       document.getElementById('ep-remaining-hero').textContent = formatEGP(st.remaining);
-
       const myPayments = state.payments.filter(p => p.employeeId === emp.id).sort((a, b) => new Date(b.date) - new Date(a.date));
       document.getElementById('ep-payments-body').innerHTML = myPayments.length ? myPayments.map(p => `
         <tr>
@@ -1280,7 +1197,6 @@
           <td class="py-3 px-4 text-slate-500">${p.notes || '-'}</td>
         </tr>
       `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">لا توجد دفعات مسجلة لك حتى الآن</td></tr>`;
-
       const myAdvances = state.advances.filter(a => a.employeeId === emp.id).sort((a, b) => new Date(b.date) - new Date(a.date));
       document.getElementById('ep-advances-body').innerHTML = myAdvances.length ? myAdvances.map(a => `
         <tr>
@@ -1290,11 +1206,10 @@
           <td class="py-3 px-4 text-slate-500">${a.notes || '-'}</td>
         </tr>
       `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400">لا توجد سلف مسجلة عليك</td></tr>`;
-
       if (window.lucide) lucide.createIcons();
     }
+    window.renderEmployeePortal = renderEmployeePortal;
 
-    // Navigation & Modals
     const pageMeta = {
       dashboard: { title: 'لوحة التحكم', subtitle: 'نظرة شاملة على الرواتب والمدفوعات والسلف' },
       employees: { title: 'الموظفين والصلاحيات', subtitle: 'إضافة الموظفين وتحديد رقم الموبايل وكود الدخول' },
@@ -1322,11 +1237,13 @@
       document.getElementById('sidebar').classList.toggle('translate-x-full', !open);
       document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
     };
+
     window.openModal = (id) => {
       const el = document.getElementById(id);
       el.classList.remove('hidden'); el.classList.add('flex');
       if (window.lucide) lucide.createIcons();
     };
+
     window.closeModal = (id) => {
       const el = document.getElementById(id);
       el.classList.add('hidden'); el.classList.remove('flex');
@@ -1334,9 +1251,11 @@
 
     window.copyEmpLoginInfo = (name, phone, pin) => {
       const text = `أهلاً يا ${name}،\nبيانات دخولك لبوابة الموظف (${state.settings.companyName}):\nرقم الموبايل: ${phone}\nكود الدخول: ${pin}`;
-      const ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      document.execCommand('copy'); document.body.removeChild(ta);
+      navigator.clipboard?.writeText(text).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      });
       showToast('تم نسخ بيانات الدخول لإرسالها على واتساب');
     };
 
@@ -1366,6 +1285,7 @@
       renderReports();
       if (window.lucide) lucide.createIcons();
     }
+    window.renderAllAdmin = renderAllAdmin;
 
     function renderDashboard() {
       let totalSal = 0, totalPaid = 0, totalAdv = 0, totalRem = 0;
@@ -1380,6 +1300,7 @@
       document.getElementById('kpi-total-salaries').textContent = formatEGP(totalSal);
       document.getElementById('kpi-total-payments').textContent = formatEGP(totalPaid);
       document.getElementById('kpi-total-remaining').textContent = formatEGP(totalRem);
+
       const unpaidManagerDebts = (state.managerDebts || []).filter(d => d.status === 'unpaid').reduce((s, d) => s + Number(d.amount), 0);
       const mdebtKpiEl = document.getElementById('kpi-manager-debts-unpaid');
       if (mdebtKpiEl) mdebtKpiEl.textContent = formatEGP(unpaidManagerDebts);
@@ -1416,7 +1337,6 @@
         ...state.payments.map(p => ({ ...p, kind: 'payment', desc: p.method })),
         ...state.advances.map(a => ({ ...a, kind: 'advance', desc: a.notes || 'سلفة' }))
       ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 6);
-
       document.getElementById('recent-transactions-body').innerHTML = combined.length ? combined.map(item => `
         <tr>
           <td class="py-3 px-4 font-bold text-slate-800">${item.employeeName || 'موظف'}</td>
@@ -1458,7 +1378,7 @@
             </td>
           </tr>
         `;
-      }).join('') : `<tr><td colspan="10" class="py-8 text-center text-slate-400">لا يوجد موظفون. أضف موظفاً أو أعد ضبط البيانات التجريبية.</td></tr>`;
+      }).join('') : `<tr><td colspan="10" class="py-8 text-center text-slate-400">لا يوجد موظفون.</td></tr>`;
       if (window.lucide) lucide.createIcons();
     };
 
@@ -1485,7 +1405,6 @@
       document.getElementById('adv-kpi-total').textContent = formatEGP(total);
       document.getElementById('adv-kpi-unpaid').textContent = formatEGP(unpaid);
       document.getElementById('adv-kpi-count').textContent = count;
-
       const list = [...state.advances].sort((a, b) => new Date(b.date) - new Date(a.date));
       document.getElementById('advances-table-body').innerHTML = list.length ? list.map(a => `
         <tr>
@@ -1509,17 +1428,11 @@
       const total = debts.reduce((s, d) => s + Number(d.amount), 0);
       const paid = debts.filter(d => d.status === 'paid').reduce((s, d) => s + Number(d.amount), 0);
       const unpaid = debts.filter(d => d.status === 'unpaid').reduce((s, d) => s + Number(d.amount), 0);
-      const elTotal = document.getElementById('mdebt-kpi-total');
-      const elPaid = document.getElementById('mdebt-kpi-paid');
-      const elUnpaid = document.getElementById('mdebt-kpi-unpaid');
-      if (elTotal) elTotal.textContent = formatEGP(total);
-      if (elPaid) elPaid.textContent = formatEGP(paid);
-      if (elUnpaid) elUnpaid.textContent = formatEGP(unpaid);
-
+      document.getElementById('mdebt-kpi-total').textContent = formatEGP(total);
+      document.getElementById('mdebt-kpi-paid').textContent = formatEGP(paid);
+      document.getElementById('mdebt-kpi-unpaid').textContent = formatEGP(unpaid);
       const list = [...debts].sort((a, b) => new Date(b.date) - new Date(a.date));
-      const tbody = document.getElementById('manager-debts-table-body');
-      if (!tbody) return;
-      tbody.innerHTML = list.length ? list.map(d => `
+      document.getElementById('manager-debts-table-body').innerHTML = list.length ? list.map(d => `
         <tr class="hover:bg-slate-50/70">
           <td class="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">${d.lenderName}</td>
           <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap" dir="ltr">${d.phone || '-'}</td>
@@ -1529,7 +1442,7 @@
           <td class="py-3.5 px-4 whitespace-nowrap">${d.status === 'unpaid' ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">غير مسدد</span>' : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">تم السداد</span>'}</td>
           <td class="py-3.5 px-4 text-center whitespace-nowrap">
             <div class="flex items-center justify-center gap-1.5">
-              <button onclick="toggleManagerDebtStatus('${d.id}','${d.status}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${d.status === 'unpaid' ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d.status === 'unpaid' ? 'تم السداد' : 'إرجاع لغير مسدد'}</button>
+              <button onclick="toggleManagerDebtStatus('${d.id}','${d.status}')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${d.status === 'unpaid' ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${d.status === 'unpaid' ? 'تم السداد' : 'إرجاع لغير مسددة'}</button>
               <button onclick="openManagerDebtModal('${d.id}')" title="تعديل" class="p-1.5 rounded-lg text-slate-500 hover:bg-amber-50 hover:text-amber-700"><i data-lucide="pencil" class="w-4 h-4"></i></button>
               <button onclick="deleteManagerDebt('${d.id}')" title="حذف" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
@@ -1563,14 +1476,13 @@
           <td class="py-3.5 px-4 text-rose-600">${formatEGP(sRem)}</td>
         </tr>
       `;
-      const elSal = document.getElementById('rep-total-salaries');
-      if (elSal) elSal.textContent = formatEGP(sSal);
+      document.getElementById('rep-total-salaries').textContent = formatEGP(sSal);
       document.getElementById('rep-total-paid').textContent = formatEGP(sPaid);
       document.getElementById('rep-total-advances').textContent = formatEGP(sAdv);
       document.getElementById('rep-total-expenses').textContent = formatEGP(sPaid + sAdv);
     }
 
-    // CRUD (Instant Local + Optional Cloud Write)
+    // CRUD
     window.openEmployeeModal = (empId = null) => {
       document.getElementById('form-employee').reset();
       if (empId) {
@@ -1591,7 +1503,7 @@
       window.openModal('modal-employee');
     };
 
-    window.saveEmployee = async (e) => {
+    window.saveEmployee = (e) => {
       e.preventDefault();
       const id = document.getElementById('emp-id').value;
       const payload = {
@@ -1605,11 +1517,8 @@
       if (id) {
         const idx = state.employees.findIndex(x => x.id === id);
         if (idx !== -1) state.employees[idx] = { ...state.employees[idx], ...payload };
-        if (cloudReady && db && fs) try { await fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'employees', id), payload, { merge: true }); } catch {}
       } else {
-        const newId = uid('emp');
-        state.employees.push({ id: newId, ...payload });
-        if (cloudReady && db && fs) try { await fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'employees', newId), payload); } catch {}
+        state.employees.push({ id: uid('emp'), ...payload });
       }
       saveLocal(); renderAllAdmin();
       window.closeModal('modal-employee');
@@ -1621,11 +1530,10 @@
       if (!emp) return;
       document.getElementById('confirm-title').textContent = 'حذف موظف';
       document.getElementById('confirm-message').textContent = `هل أنت متأكد من حذف "${emp.name}"؟ سيتم حذف مدفوعاته وسلفه أيضاً.`;
-      document.getElementById('confirm-action-btn').onclick = async () => {
+      document.getElementById('confirm-action-btn').onclick = () => {
         state.employees = state.employees.filter(e => e.id !== empId);
         state.payments = state.payments.filter(p => p.employeeId !== empId);
         state.advances = state.advances.filter(a => a.employeeId !== empId);
-        if (cloudReady && db && fs) try { await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'employees', empId)); } catch {}
         saveLocal(); renderAllAdmin();
         window.closeModal('modal-confirm');
         showToast('تم حذف الموظف بنجاح');
@@ -1640,6 +1548,7 @@
       window.updatePaymentBalanceHint();
       window.openModal('modal-payment');
     };
+
     window.updatePaymentBalanceHint = () => {
       const empId = document.getElementById('pay-emp-id').value;
       const hint = document.getElementById('pay-balance-hint');
@@ -1647,11 +1556,12 @@
       const st = getEmployeeStats(empId);
       hint.textContent = `المتبقي حالياً: ${formatEGP(st.remaining)} (من ${formatEGP(st.salary)})`;
     };
-    window.savePayment = async (e) => {
+
+    window.savePayment = (e) => {
       e.preventDefault();
       const employeeId = document.getElementById('pay-emp-id').value;
       const emp = state.employees.find(x => x.id === employeeId);
-      const payload = {
+      state.payments.push({
         id: uid('pay'),
         employeeId,
         employeeName: emp ? emp.name : '',
@@ -1659,19 +1569,17 @@
         date: document.getElementById('pay-date').value,
         method: document.getElementById('pay-method').value,
         notes: document.getElementById('pay-notes').value.trim()
-      };
-      state.payments.push(payload);
-      if (cloudReady && db && fs) try { await fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'payments', payload.id), payload); } catch {}
+      });
       saveLocal(); renderAllAdmin();
       window.closeModal('modal-payment');
       showToast('تم تسجيل الدفعة بنجاح');
     };
+
     window.deletePayment = (payId) => {
       document.getElementById('confirm-title').textContent = 'حذف دفعة';
       document.getElementById('confirm-message').textContent = 'هل أنت متأكد من حذف هذه الدفعة؟';
-      document.getElementById('confirm-action-btn').onclick = async () => {
+      document.getElementById('confirm-action-btn').onclick = () => {
         state.payments = state.payments.filter(p => p.id !== payId);
-        if (cloudReady && db && fs) try { await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'payments', payId)); } catch {}
         saveLocal(); renderAllAdmin();
         window.closeModal('modal-confirm');
         showToast('تم حذف الدفعة');
@@ -1685,11 +1593,12 @@
       document.getElementById('adv-date').value = new Date().toISOString().split('T')[0];
       window.openModal('modal-advance');
     };
-    window.saveAdvance = async (e) => {
+
+    window.saveAdvance = (e) => {
       e.preventDefault();
       const employeeId = document.getElementById('adv-emp-id').value;
       const emp = state.employees.find(x => x.id === employeeId);
-      const payload = {
+      state.advances.push({
         id: uid('adv'),
         employeeId,
         employeeName: emp ? emp.name : '',
@@ -1697,27 +1606,24 @@
         date: document.getElementById('adv-date').value,
         status: document.getElementById('adv-status').value,
         notes: document.getElementById('adv-notes').value.trim()
-      };
-      state.advances.push(payload);
-      if (cloudReady && db && fs) try { await fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'advances', payload.id), payload); } catch {}
+      });
       saveLocal(); renderAllAdmin();
       window.closeModal('modal-advance');
       showToast('تم تسجيل السلفة بنجاح');
     };
-    window.toggleAdvanceStatus = async (advId, current) => {
-      const next = current === 'unpaid' ? 'settled' : 'unpaid';
+
+    window.toggleAdvanceStatus = (advId, current) => {
       const idx = state.advances.findIndex(a => a.id === advId);
-      if (idx !== -1) state.advances[idx].status = next;
-      if (cloudReady && db && fs) try { await fs.updateDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'advances', advId), { status: next }); } catch {}
+      if (idx !== -1) state.advances[idx].status = current === 'unpaid' ? 'settled' : 'unpaid';
       saveLocal(); renderAllAdmin();
       showToast('تم تحديث حالة السلفة');
     };
+
     window.deleteAdvance = (advId) => {
       document.getElementById('confirm-title').textContent = 'حذف سلفة';
       document.getElementById('confirm-message').textContent = 'هل أنت متأكد من حذف هذه السلفة؟';
-      document.getElementById('confirm-action-btn').onclick = async () => {
+      document.getElementById('confirm-action-btn').onclick = () => {
         state.advances = state.advances.filter(a => a.id !== advId);
-        if (cloudReady && db && fs) try { await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'advances', advId)); } catch {}
         saveLocal(); renderAllAdmin();
         window.closeModal('modal-confirm');
         showToast('تم حذف السلفة');
@@ -1725,7 +1631,6 @@
       window.openModal('modal-confirm');
     };
 
-    // Manager Debts CRUD
     window.openManagerDebtModal = (debtId = null) => {
       document.getElementById('form-manager-debt').reset();
       if (debtId) {
@@ -1747,9 +1652,8 @@
       window.openModal('modal-manager-debt');
     };
 
-    window.saveManagerDebt = async (e) => {
+    window.saveManagerDebt = (e) => {
       e.preventDefault();
-      if (!Array.isArray(state.managerDebts)) state.managerDebts = [];
       const id = document.getElementById('mdebt-id').value;
       const payload = {
         lenderName: document.getElementById('mdebt-lender').value.trim(),
@@ -1762,32 +1666,26 @@
       if (id) {
         const idx = state.managerDebts.findIndex(x => x.id === id);
         if (idx !== -1) state.managerDebts[idx] = { ...state.managerDebts[idx], ...payload };
-        if (cloudReady && db && fs) try { await fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'managerDebts', id), payload, { merge: true }); } catch {}
       } else {
-        const newId = uid('mdebt');
-        state.managerDebts.push({ id: newId, ...payload });
-        if (cloudReady && db && fs) try { await fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'managerDebts', newId), payload); } catch {}
+        state.managerDebts.push({ id: uid('mdebt'), ...payload });
       }
       saveLocal(); renderAllAdmin();
       window.closeModal('modal-manager-debt');
       showToast(id ? 'تم تحديث بيانات سلفة المدير' : 'تم تسجيل سلفة المدير بنجاح');
     };
 
-    window.toggleManagerDebtStatus = async (debtId, current) => {
-      const next = current === 'unpaid' ? 'paid' : 'unpaid';
-      const idx = (state.managerDebts || []).findIndex(d => d.id === debtId);
-      if (idx !== -1) state.managerDebts[idx].status = next;
-      if (cloudReady && db && fs) try { await fs.updateDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'managerDebts', debtId), { status: next }); } catch {}
+    window.toggleManagerDebtStatus = (debtId, current) => {
+      const idx = state.managerDebts.findIndex(d => d.id === debtId);
+      if (idx !== -1) state.managerDebts[idx].status = current === 'unpaid' ? 'paid' : 'unpaid';
       saveLocal(); renderAllAdmin();
-      showToast(next === 'paid' ? 'تم تحديد السلفة كمسددة' : 'تم إرجاع السلفة لغير مسددة');
+      showToast('تم تحديث حالة السلفة');
     };
 
     window.deleteManagerDebt = (debtId) => {
       document.getElementById('confirm-title').textContent = 'حذف سلفة المدير';
       document.getElementById('confirm-message').textContent = 'هل أنت متأكد من حذف هذا السجل؟';
-      document.getElementById('confirm-action-btn').onclick = async () => {
-        state.managerDebts = (state.managerDebts || []).filter(d => d.id !== debtId);
-        if (cloudReady && db && fs) try { await fs.deleteDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'managerDebts', debtId)); } catch {}
+      document.getElementById('confirm-action-btn').onclick = () => {
+        state.managerDebts = state.managerDebts.filter(d => d.id !== debtId);
         saveLocal(); renderAllAdmin();
         window.closeModal('modal-confirm');
         showToast('تم حذف السجل');
@@ -1795,40 +1693,36 @@
       window.openModal('modal-confirm');
     };
 
-    // Settings
     window.openSettingsModal = () => {
       document.getElementById('set-company-name').value = state.settings.companyName || '';
       document.getElementById('set-admin-pin').value = state.settings.adminPin || '7777';
       document.getElementById('set-logo-file').value = '';
       window.openModal('modal-settings');
     };
-    window.saveSettings = async (e) => {
+
+    window.saveSettings = (e) => {
       e.preventDefault();
       const companyName = document.getElementById('set-company-name').value.trim();
       const adminPin = document.getElementById('set-admin-pin').value.trim();
       const fileInput = document.getElementById('set-logo-file');
       if (!companyName || !adminPin) { showToast('يرجى ملء جميع الحقول', 'error'); return; }
-
-      const persist = async (customLogo) => {
+      const persist = (customLogo) => {
         state.settings.companyName = companyName;
         state.settings.adminPin = adminPin;
         if (customLogo !== undefined) state.settings.customLogo = customLogo;
         saveLocal(); applyBranding();
-        if (cloudReady && db && fs) try { await fs.setDoc(fs.doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'general'), state.settings, { merge: true }); } catch {}
         window.closeModal('modal-settings');
         showToast('تم حفظ الإعدادات بنجاح');
       };
-
       if (fileInput.files && fileInput.files[0]) {
         const reader = new FileReader();
-        reader.onload = async (ev) => { await persist(ev.target.result); };
+        reader.onload = (ev) => persist(ev.target.result);
         reader.readAsDataURL(fileInput.files[0]);
       } else {
-        await persist(undefined);
+        persist(undefined);
       }
     };
 
-    // Export CSV
     window.exportReportCSV = () => {
       const headers = ['الاسم', 'الوظيفة', 'الموبايل', 'الراتب (ج.م)', 'السلف غير المسددة (ج.م)', 'المدفوع (ج.م)', 'المتبقي (ج.م)'];
       const rows = state.employees.map(emp => {
@@ -1845,10 +1739,9 @@
       showToast('تم تصدير ملف CSV بنجاح');
     };
 
-    // Reset Demo Data
     window.confirmLoadDemoData = () => {
       document.getElementById('confirm-title').textContent = 'إعادة ضبط البيانات التجريبية';
-      document.getElementById('confirm-message').textContent = 'سيتم إعادة تحميل الموظفين التجريبيين (مثل أحمد: 01012345678 / كود 1234) والدفعات والسلف وسلف المدير.';
+      document.getElementById('confirm-message').textContent = 'سيتم إعادة تحميل الموظفين التجريبيين والدفعات والسلف وسلف المدير.';
       document.getElementById('confirm-action-btn').onclick = () => {
         state.employees = DEMO_EMPLOYEES.map(x => ({ ...x }));
         state.payments = DEMO_PAYMENTS.map(x => ({ ...x }));
@@ -1861,129 +1754,61 @@
       window.openModal('modal-confirm');
     };
 
-    // INSTANT BOOT (0ms)
+    // Boot
     loadLocal();
     applyBranding();
     if (window.lucide) lucide.createIcons();
-    // Non-blocking background cloud sync attempt
-    tryBackgroundCloudSync();
-  </script>
-    <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyD7UzcC2zkYz1KZNXND6gU-9qpuElKDvmo",
-    authDomain: "salary-sdg.firebaseapp.com",
-    databaseURL: "https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "salary-sdg",
-    storageBucket: "salary-sdg.firebasestorage.app",
-    messagingSenderId: "",
-    appId: ""
-  };
+    // Realtime DB Sync
+    function applyCloudData(cloudData) {
+      if (!cloudData || typeof cloudData !== "object") return;
+      const remoteUpdatedAt = Number(cloudData.updatedAt) || 0;
+      const localData = normalizePayload(state);
+      if (localData.updatedAt > remoteUpdatedAt && remoteUpdatedAt > 0) return;
 
-  const FIREBASE_STATE_URL = "https://salary-sdg-default-rtdb.europe-west1.firebasedatabase.app/salary_sdg_state.json";
-  const STORAGE_KEY = "sdg_salaryflow_v2";
-
-  const rtApp = initializeApp(firebaseConfig);
-  const rtdb = getDatabase(rtApp);
-  const rootRef = ref(rtdb, "salary_sdg_state");
-
-  let isApplyingRemote = false;
-  let lastCloudUpdatedAt = 0;
-
-  function normalizePayload(src) {
-    const p = src || {};
-    return {
-      settings: p.settings && typeof p.settings === "object" ? p.settings : {},
-      employees: Array.isArray(p.employees) ? p.employees : [],
-      payments: Array.isArray(p.payments) ? p.payments : [],
-      advances: Array.isArray(p.advances) ? p.advances : [],
-      managerDebts: Array.isArray(p.managerDebts) ? p.managerDebts : [],
-      updatedAt: Number(p.updatedAt) || Date.now()
-    };
-  }
-
-  function applyCloudData(cloudData) {
-    if (!cloudData || typeof cloudData !== "object") return;
-    const remoteUpdatedAt = Number(cloudData.updatedAt) || 0;
-    const localRaw = localStorage.getItem(STORAGE_KEY);
-    const localData = localRaw ? normalizePayload(JSON.parse(localRaw)) : null;
-
-    // لا تكتب فوق بيانات محلية أحدث إلا لو السحابة أحدث أو المحلي فاضي
-    if (localData && localData.updatedAt > remoteUpdatedAt && remoteUpdatedAt > 0) {
-      return;
+      const merged = normalizePayload({
+        settings: { ...localData.settings, ...(cloudData.settings || {}) },
+        employees: Array.isArray(cloudData.employees) ? cloudData.employees : localData.employees,
+        payments: Array.isArray(cloudData.payments) ? cloudData.payments : localData.payments,
+        advances: Array.isArray(cloudData.advances) ? cloudData.advances : localData.advances,
+        managerDebts: Array.isArray(cloudData.managerDebts) ? cloudData.managerDebts : localData.managerDebts,
+        updatedAt: remoteUpdatedAt || lastCloudUpdatedAt || Date.now()
+      });
+      lastCloudUpdatedAt = merged.updatedAt;
+      isApplyingRemote = true;
+      Object.assign(state, merged);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      applyBranding();
+      if (session.role === 'admin') renderAllAdmin();
+      if (session.role === 'employee') renderEmployeePortal();
+      isApplyingRemote = false;
+      updateSyncBadges(true);
     }
 
-    const merged = normalizePayload({
-      settings: { ...(localData?.settings || {}), ...(cloudData.settings || {}) },
-      employees: Array.isArray(cloudData.employees) ? cloudData.employees : (localData?.employees || []),
-      payments: Array.isArray(cloudData.payments) ? cloudData.payments : (localData?.payments || []),
-      advances: Array.isArray(cloudData.advances) ? cloudData.advances : (localData?.advances || []),
-      managerDebts: Array.isArray(cloudData.managerDebts) ? cloudData.managerDebts : (localData?.managerDebts || []),
-      updatedAt: remoteUpdatedAt || lastCloudUpdatedAt || Date.now()
-    });
+    try {
+      const rtApp = initializeApp(firebaseConfig);
+      const rtdb = getDatabase(rtApp);
+      const rootRef = ref(rtdb, "salary_sdg_state");
 
-    lastCloudUpdatedAt = merged.updatedAt;
-    isApplyingRemote = true;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      fetch(`${FIREBASE_STATE_URL}?t=${Date.now()}`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d) applyCloudData(d); })
+        .catch(() => updateSyncBadges(false));
 
-    if (window.state) {
-      window.state.employees = merged.employees;
-      window.state.payments = merged.payments;
-      window.state.advances = merged.advances;
-      window.state.managerDebts = merged.managerDebts;
-      window.state.settings = merged.settings;
+      onValue(rootRef, (snapshot) => {
+        const cloudData = snapshot.val();
+        if (!cloudData) return;
+        const remoteTs = Number(cloudData.updatedAt) || 0;
+        if (remoteTs && remoteTs === lastCloudUpdatedAt) return;
+        applyCloudData(cloudData);
+      }, () => updateSyncBadges(false));
+    } catch {
+      updateSyncBadges(false);
     }
-
-    if (typeof window.applyBranding === "function") window.applyBranding();
-    if (typeof window.renderAllAdmin === "function") window.renderAllAdmin();
-    if (typeof window.renderEmployeePortal === "function") window.renderEmployeePortal();
-    isApplyingRemote = false;
-  }
-
-  const originalSaveLocal = window.saveLocal;
-  window.saveLocal = function () {
-    if (typeof originalSaveLocal === "function") originalSaveLocal();
-    if (isApplyingRemote) return;
-
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const localData = raw ? JSON.parse(raw) : null;
-    const payload = normalizePayload(window.state || localData);
-    payload.updatedAt = Date.now();
-    lastCloudUpdatedAt = payload.updatedAt;
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-
-    fetch(FIREBASE_STATE_URL, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
-  };
-  window.pushToCloud = window.saveLocal;
-
-  // قراءة فورية عند التحميل (مهم للموبايل والمتصفحات الجديدة)
-  fetch(`${FIREBASE_STATE_URL}?t=${Date.now()}`, { cache: "no-store" })
-    .then(r => r.ok ? r.json() : null)
-    .then(d => { if (d) applyCloudData(d); })
-    .catch(() => {});
-
-  // مستمع لحظي للتغييرات
-  onValue(rootRef, (snapshot) => {
-    const cloudData = snapshot.val();
-    if (!cloudData) return;
-    const remoteTs = Number(cloudData.updatedAt) || 0;
-    if (remoteTs && remoteTs === lastCloudUpdatedAt) return;
-    applyCloudData(cloudData);
-  });
-
-  document.querySelectorAll(".sync-status-badge").forEach((el) => {
-    el.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>متصل بـ Realtime DB';
-  });
   </script>
 </body>
 </html>
+
 
 
 
